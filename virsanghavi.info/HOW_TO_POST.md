@@ -1,5 +1,29 @@
 # How to Create a New Blog Post
 
+## The easy way: /admin
+
+Sign in at https://www.virsanghavi.com/admin and use **Posts → New post**.
+Write in markdown with the formatting bar, paste or drop images straight
+into the text (they are resized in the browser), add a hero image, then:
+
+- **Save draft** keeps it private. Drafts live in the private repository
+  `VirSanghavi/virsanghavi-drafts`, never in this public one, so nobody can
+  read them on GitHub.
+- **Publish** moves the post and its images into this repository as one
+  commit. Vercel deploys it and the editor says "Live on the site now" when
+  it is, or that the build failed and the site still shows the old version.
+- **Archive** hides a post from every list, feed and search engine but keeps
+  its URL working, so links people shared do not break.
+- **Unpublish** moves it back to a private draft. **Delete** removes it.
+- Changing a published post's URL adds a permanent redirect from the old one.
+
+The same admin edits the About, Contact, Privacy and Agents pages (Pages),
+your name, links, photos and résumé (Settings), and every uploaded image
+(Images). Everything it saves is an ordinary commit, so history and undo
+are `git log` and `git revert`.
+
+## By hand
+
 Adding a post is one file. No code, no build step to remember.
 
 ### Step 1: Write the post
@@ -39,6 +63,10 @@ Write the post here in normal Markdown.
   controls, no autoplay, and the poster as its first frame; the poster is also
   the link-preview image for that post. Keep the file well under 20 MB (an
   H.264 MP4 at 1600 wide is plenty for the column).
+- **status** (optional) — `published` (the default when left out), `draft`
+  (a 404 everywhere; prefer the admin, which keeps drafts private), or
+  `archived` (URL works, listed nowhere, not indexed).
+- **image** and **imageAlt** are described below.
 - **tiltDebateId** (optional) — the UUID of a Tilt debate to pin under the
   post. Leave it out and the embed writes its own proposition from the page
   the first time anyone opens it, then keeps it forever; if its generation

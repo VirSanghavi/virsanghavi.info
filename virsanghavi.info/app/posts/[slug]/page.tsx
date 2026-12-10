@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Script from "next/script";
-import { getAllPosts, getPost } from "@/lib/posts";
+import { getPost, getRoutablePosts } from "@/lib/posts";
 import { absoluteUrl, site } from "@/lib/site";
 import { CalendarIcon } from "@/components/icons";
 import { CopyPostButton } from "@/components/copy-post-button";
@@ -13,7 +13,7 @@ import { pageMetadata } from "@/lib/seo";
 type Params = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return getAllPosts().map((post) => ({ slug: post.slug }));
+  return getRoutablePosts().map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
@@ -34,6 +34,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       imageAlt: post.image?.alt ?? post.title,
     }),
     authors: [{ name: site.name, url: absoluteUrl("/about") }],
+    // Archived posts keep their URL but leave search results.
+    ...(post.status === "archived" ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -62,6 +64,11 @@ export default async function PostPage({ params }: Params) {
           <span className="meta-dot">{post.readingTime} min read</span>
           <CopyPostButton text={`${post.title}\n\n${post.markdown}`} />
         </div>
+        {post.status === "archived" ? (
+          <p className="article-archived" role="note">
+            This post is archived. It stays here so links to it keep working, but it is no longer listed on the site.
+          </p>
+        ) : null}
         {post.image && (
           // eslint-disable-next-line @next/next/no-img-element
           <img

@@ -94,12 +94,16 @@ export async function requestIp(): Promise<string> {
   return (fwd ? fwd.split(",")[0] : "").trim() || "unknown";
 }
 
-export function cookieOptions(maxAge: number) {
+/**
+ * Path `/` so the session reaches /api/admin as well as /admin. HttpOnly and
+ * signed, so being sent on other requests reveals nothing and grants nothing.
+ */
+export function cookieOptions(maxAge: number, path: "/" | "/admin" = "/") {
   return {
     httpOnly: true,
     sameSite: "lax" as const,
     secure: process.env.NODE_ENV === "production",
-    path: "/admin",
+    path,
     maxAge,
   };
 }

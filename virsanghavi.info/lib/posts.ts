@@ -10,8 +10,29 @@ const MONTHS = [
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
+/**
+ * Where a post shows up.
+ *
+ * - `published`: everywhere (home, /posts, search, feeds, sitemap, llms.txt).
+ * - `draft`: nowhere; its URL is a 404. Only the admin sees it.
+ * - `archived`: listed nowhere and not indexed, but its URL keeps working
+ *   (with a note saying it is archived) so links people shared do not break.
+ */
+export const POST_STATUSES = ["published", "draft", "archived"] as const;
+export type PostStatus = (typeof POST_STATUSES)[number];
+
+export function toPostStatus(data: Record<string, unknown>): PostStatus {
+  if (data.status === undefined || data.status === null || data.status === "") return "published";
+  const v = String(data.status).trim().toLowerCase();
+  if (!(POST_STATUSES as readonly string[]).includes(v)) {
+    throw new Error(`\`status\` must be one of ${POST_STATUSES.join(", ")}, got ${JSON.stringify(data.status)}.`);
+  }
+  return v as PostStatus;
+}
+
 export type Post = {
   slug: string;
+  status: PostStatus;
   title: string;
   description: string;
   /** ISO `YYYY-MM-DD`, exactly as authored in frontmatter. */
@@ -132,7 +153,8 @@ export function formatShortDate(iso: string): string {
 
 let cache: Post[] | null = null;
 
-export function getAllPosts(): Post[] {
+/** Every post file, whatever its status, newest first. */
+export function getEveryPost(): Post[] {
   if (cache) return cache;
 
   const files = fs.existsSync(BLOG_DIR)
@@ -151,6 +173,7 @@ export function getAllPosts(): Post[] {
 
     return {
       slug,
+      status: toPostStatus(data),
       title: String(data.title ?? "Untitled Post"),
       description: String(data.description ?? ""),
       date,
@@ -171,8 +194,19 @@ export function getAllPosts(): Post[] {
   return posts;
 }
 
+/** Published posts only: what every listing, feed and index shows. */
+export function getAllPosts(): Post[] {
+  return getEveryPost().filter((post) => post.status === "published");
+}
+
+/** Posts whose URL resolves: published and archived. Drafts are 404s. */
+export function getRoutablePosts(): Post[] {
+  return getEveryPost().filter((post) => post.status !== "draft");
+}
+
+/** A post whose URL resolves (published or archived); undefined for drafts and unknown slugs. */
 export function getPost(slug: string): Post | undefined {
-  return getAllPosts().find((post) => post.slug === slug);
+  return getRoutablePosts().find((post) => post.slug === slug);
 }
 
 export function getPostsByYear(): Array<{ year: string; posts: Post[] }> {

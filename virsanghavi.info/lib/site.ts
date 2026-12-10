@@ -1,10 +1,42 @@
+import settings from "@/content/site.json";
+
 /**
  * Single source of truth for site-wide identity.
  *
- * Everything that needs to name, link to, or describe this site — metadata,
- * JSON-LD, llms.txt, the sitemap, the RSS feed — reads from here so the
- * machine-readable surfaces can never drift from each other.
+ * The editable values live in `content/site.json` (changed from /admin, or by
+ * hand). Everything that needs to name, link to, or describe this site —
+ * metadata, JSON-LD, llms.txt, the sitemap, the RSS feed, the social rows —
+ * reads from here, so the machine-readable surfaces can never drift.
  */
+
+/** The editable part of the site's identity, exactly as `content/site.json` holds it. */
+export type SiteSettings = {
+  name: string;
+  handle: string;
+  jobTitle: string;
+  tagline: string;
+  description: string;
+  email: string;
+  phone: string;
+  locality: string;
+  region: string;
+  country: string;
+  resumePath: string;
+  avatar: string;
+  photo: string;
+  /** GitHub username. */
+  github: string;
+  /** X handle, without the `@`. */
+  xHandle: string;
+  /** LinkedIn profile id, the part after linkedin.com/in/. */
+  linkedin: string;
+  /** Instagram username. */
+  instagram: string;
+  /** Booking page. */
+  calUrl: string;
+};
+
+const s: SiteSettings = settings;
 
 /**
  * Canonical origin. Overridable so preview deployments and tests can point at
@@ -14,37 +46,20 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.virsanghavi.com"
 ).replace(/\/$/, "");
 
-const xHandle = "virsanghavi";
-
 export const site = {
   url: SITE_URL,
-  name: "Vir Sanghavi",
-  handle: "virsanghavi",
-  jobTitle: "Co-Founder & CEO, Ravioli",
-  tagline: "Prev. CTO, Tilt (5k+ users) | 2x YC hackathon winner",
-  description:
-    "Personal site of Vir Sanghavi — co-founder and CEO of Ravioli, a free-to-play prediction market with real prizes. Essays on building startups young, prediction-market design, multi-agent AI orchestration, and shipping fast.",
-  email: "vir@virsanghavi.com",
-  phone: "+1-832-907-4410",
-  locality: "Houston",
-  region: "TX",
-  country: "US",
-  resumePath: "/Vir-Sanghavi-Resume.pdf",
-  avatar: "/vir3.png",
-  photo: "/IMG_2235.jpeg",
-  github: "VirSanghavi",
-  /** X handle, without the `@`. */
-  xHandle,
-  xUrl: `https://x.com/${xHandle}`,
-  /** Booking page, for the social rows and the contact page. */
-  calUrl: "https://cal.com/virsanghavi",
+  ...s,
+  xUrl: `https://x.com/${s.xHandle}`,
+  githubUrl: `https://github.com/${s.github}`,
+  linkedinUrl: `https://linkedin.com/in/${s.linkedin}`,
+  instagramUrl: `https://instagram.com/${s.instagram}`,
   language: "en",
   /** Profiles used for JSON-LD `sameAs` and the social rows in the UI. */
   sameAs: [
-    "https://github.com/VirSanghavi",
-    "https://linkedin.com/in/vir-sanghavi",
-    `https://x.com/${xHandle}`,
-    "https://instagram.com/vir.sanghavi13",
+    `https://github.com/${s.github}`,
+    `https://linkedin.com/in/${s.linkedin}`,
+    `https://x.com/${s.xHandle}`,
+    `https://instagram.com/${s.instagram}`,
   ],
 } as const;
 

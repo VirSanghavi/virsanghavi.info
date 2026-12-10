@@ -1,4 +1,4 @@
-import { getAllPosts, getPost } from "@/lib/posts";
+import { getPost, getRoutablePosts } from "@/lib/posts";
 import { shareImage } from "@/lib/share-image";
 
 /**
@@ -8,7 +8,7 @@ import { shareImage } from "@/lib/share-image";
  */
 
 export function generateStaticParams() {
-  return getAllPosts().map((post) => ({ slug: post.slug }));
+  return getRoutablePosts().map((post) => ({ slug: post.slug }));
 }
 
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {

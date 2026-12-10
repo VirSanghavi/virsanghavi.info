@@ -27,20 +27,20 @@ export const socialLinks: SocialLink[] = [
   { href: `mailto:${site.email}`, title: "Email", icon: <MailIcon /> },
   { href: site.calUrl, title: "Book a call", external: true, icon: <CalComIcon /> },
   {
-    href: "https://linkedin.com/in/vir-sanghavi",
+    href: site.linkedinUrl,
     title: "LinkedIn",
     external: true,
     icon: <LinkedInIcon />,
   },
   {
-    href: "https://instagram.com/vir.sanghavi13",
+    href: site.instagramUrl,
     title: "Instagram",
     external: true,
     icon: <InstagramIcon />,
   },
   { href: site.xUrl, title: "X", external: true, icon: <XIcon /> },
   {
-    href: `https://github.com/${site.github}`,
+    href: site.githubUrl,
     title: "GitHub",
     external: true,
     icon: <GitHubIcon />,

@@ -1,10 +1,10 @@
-import { getAllPosts, getPost } from "@/lib/posts";
+import { getPost, getRoutablePosts } from "@/lib/posts";
 import { shareImage } from "@/lib/share-image";
 
 /** `og:image` for a post: 1200x630, rendered from the post's own frontmatter. */
 
 export function generateStaticParams() {
-  return getAllPosts().map((post) => ({ slug: post.slug }));
+  return getRoutablePosts().map((post) => ({ slug: post.slug }));
 }
 
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {

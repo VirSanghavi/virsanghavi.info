@@ -28,5 +28,7 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
 export async function logout(): Promise<void> {
   const jar = await cookies();
   jar.set(ADMIN_COOKIE, "", cookieOptions(0));
+  // Sessions issued before the cookie moved to path "/" lived on /admin.
+  jar.set(ADMIN_COOKIE, "", cookieOptions(0, "/admin"));
   redirect("/admin");
 }

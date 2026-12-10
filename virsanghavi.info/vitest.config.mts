@@ -10,5 +10,6 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/**/*.test.ts"],
+    env: { CMS_SETTLE_MS: "0" },
   },
 });

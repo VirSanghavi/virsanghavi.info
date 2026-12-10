@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import type { NextConfig } from "next";
 
 /**
@@ -12,17 +14,20 @@ const LEGACY_PAGES: Array<[string, string]> = [
   ["/search.html", "/search"],
 ];
 
-/** Old slug → current slug, for posts renamed after they were published. */
-const RENAMED_POSTS: Array<[string, string]> = [
-  ["we-were-promised-the-future", "the-future-is-ours-to-build"],
-];
+/**
+ * Old slug → current slug, for posts renamed after they were published. Kept
+ * in `content/redirects.json` so a rename from /admin adds its own redirect.
+ */
+const RENAMED_POSTS: Array<[string, string]> = (
+  JSON.parse(readFileSync(path.join(import.meta.dirname, "content", "redirects.json"), "utf8")) as Array<{ from: string; to: string }>
+).map(({ from, to }) => [from, to]);
 
 const nextConfig: NextConfig = {
   // The repo root sits one level above this app directory; pin it so the
   // bundler does not walk up past the git root looking for a lockfile.
   turbopack: { root: import.meta.dirname },
   outputFileTracingIncludes: {
-    "/**": ["./content/blog/**/*.md", "./lib/fonts/*.ttf"],
+    "/**": ["./content/blog/**/*.md", "./content/pages/*.md", "./lib/fonts/*.ttf"],
   },
   async redirects() {
     return [

@@ -105,6 +105,42 @@ committed):
 `/privacy` describes all of this to readers; keep it in step with
 `lib/analytics/policy.ts` when anything changes.
 
+## The admin is a CMS
+
+`/admin` edits everything readers see without touching code: posts (write,
+format, upload images, publish, unpublish, archive, rename with redirects,
+delete), the four prose pages, the site settings in `content/site.json`
+(name, role, contact, profiles, photos) and the résumé.
+
+It writes through GitHub, not a database. Every save is one commit made
+with the Git Data API (`lib/cms/github.ts`): all of a save's files land
+together or not at all, a compare-and-swap on the branch refuses stale
+bases, and an edit made against an old version comes back as a conflict
+instead of overwriting someone else's change. Vercel deploys the commit
+like any push, and the editor follows the commit status Vercel posts to
+GitHub until the change is live.
+
+Two stores, because this repository is public:
+
+| Store | Holds |
+| --- | --- |
+| `VirSanghavi/virsanghavi.info` (public) | published and archived posts, pages, settings, images, résumé |
+| `VirSanghavi/virsanghavi-drafts` (private) | drafts and the images only drafts use |
+
+Publishing moves a draft and its images into the site in one commit, then
+removes the private copy; unpublishing does the reverse.
+
+Safety: `lib/cms/paths.ts` is an allowlist of the only paths the admin can
+write (content, `public/uploads/`, the résumé), so a stolen session cannot
+change code. Every save is validated with the same parsers the build uses,
+so a save cannot produce a file that breaks the build. Images are resized
+in the browser, named by a hash of their bytes, and re-checked by type on
+the server. API routes require the admin cookie and a same-origin request.
+
+Environment: `GITHUB_CMS_TOKEN` (a token that can push to both repos);
+optional `CMS_REPO`, `CMS_BRANCH`, `CMS_ROOT`, `CMS_DRAFTS_REPO`,
+`CMS_DRAFTS_BRANCH` for testing against throwaway branches.
+
 ## Deploying
 
 Push to `main`. Vercel builds and deploys to https://www.virsanghavi.com.
