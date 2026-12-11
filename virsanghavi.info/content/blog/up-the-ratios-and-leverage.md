@@ -3,6 +3,7 @@ title: "Access and Leverage"
 pubDatetime: 2024-12-15
 description: "Talent is evenly distributed. Infrastructure isn't."
 readingTime: 3
+status: archived
 ---
 
 I keep seeing the same thing: robotics teams with talent but no hardware. Unused hardware sitting in garages. The gap isn't intelligence. It's access.
