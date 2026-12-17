@@ -1,6 +1,6 @@
 ---
 title: "Launching Antifailure"
-pubDatetime: 2026-11-16
+pubDatetime: 2026-12-16
 description: "Know what happens before you deploy. A disposable copy of production for every pull request, and why I built it."
 readingTime: 4
 video: "/antifailure-launch.mp4"
